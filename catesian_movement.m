@@ -10,6 +10,7 @@ speeds = [0, 0];
 duration = 0;
 
 gen3Kinova = createRobot(robotIp);
+startPose = savePosition(gen3Kinova); 
 
 input('Move robot manually to position B and press ENTER.');
 B = savePosition(gen3Kinova);
@@ -21,21 +22,29 @@ P1 = A;
 P1(3) = cruisingAltitude;
 P2 = B;
 P2(3) = cruisingAltitude;
-P3 = B;
-disp(P1);
-disp(P2);
-disp(P3);
 
+input('Press ENTER to start Cartesian movement.');
+moveCartesian(gen3Kinova, P1, speeds, duration);
 openGrip(gen3Kinova);
 pause(5);
+moveCartesian(gen3Kinova, A, speeds, duration);
+closeGrip(gen3Kinova);
+pause(8)
 moveCartesian(gen3Kinova, P1, speeds, duration);
+moveCartesian(gen3Kinova, P2, speeds, duration);
+moveCartesian(gen3Kinova, B, speeds, duration);
+openGrip(gen3Kinova);
+pause(8);
+moveCartesian(gen3Kinova, P2, speeds, duration);
+moveCartesian(gen3Kinova, startPose, speeds, duration);
+disp('Movement completed.');
 
-
+input('Press ENTER to terminate program.');
 destroyRobot(gen3Kinova);
 
 function robot = createRobot(ip)
     robot = kortex();
-    robot.ip_address = robotIP;
+    robot.ip_address = ip;
     robot.user = 'admin';
     robot.password = 'admin';
 
@@ -49,7 +58,6 @@ end
 function destroyRobot(robot)
     robot.DestroyRobotApisWrapper();
     disp('Robot connection closed.');
-    clear;
 end
     
 function point = savePosition(robot)
@@ -78,7 +86,7 @@ function openGrip(robot)
     toolDuration = 0;
     toolCommand = int32(2);
 
-    isOk = robot.sendToolCommand(toolCommand, toolDuration, toolCmd);
+    isOk = robot.SendToolCommand(toolCommand, toolDuration, toolCmd);
    
     if isOk
         disp('Command sent to the gripper. Wait for the gripper to close.')
@@ -92,7 +100,7 @@ function closeGrip(robot)
     toolDuration = 0;
     toolCommand = int32(2);
 
-    isOk = robot.sendToolCommand(toolCommand, toolDuration, toolCmd);
+    isOk = robot.SendToolCommand(toolCommand, toolDuration, toolCmd);
 
     if isOk
         disp('Command sent to the gripper. Wait for the gripper to close.')
@@ -104,7 +112,7 @@ end
 function waitUntilReached(robot, target)
     t = tic;
     while true
-        [isOk, baseFb] = gen3.SendRefreshFeedback();
+        [isOk, baseFb] = robot.SendRefreshFeedback();
         if ~isOk
             error('Command error'); 
         end
